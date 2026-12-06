@@ -2,7 +2,7 @@
 
 ## 3.13.1
 
-The HTTP runtime requires an operator-provided `INFIAGENT_API_TOKEN` at startup, including on localhost. API clients send it as a Bearer token. Enter it in the console sidebar before opening a session. The five-role model form still supports editing saved connections. Raw YAML is write-only and replaces the whole configuration. Direct Python SDK and CLI use remain available without an HTTP token.
+The HTTP runtime requires an operator-provided `INFIAGENT_API_TOKEN` at startup, including on localhost. API clients send it as a Bearer token. Enter it in the console sidebar before opening a session. The five-role model form still supports editing saved connections. Raw YAML is write-only and replaces the whole configuration. Direct Python SDK and CLI use remain available without an HTTP token. Concurrent requests from the usage panel now share a single initialization of its local SQLite ledger.
 
 ## 3.13.0
 

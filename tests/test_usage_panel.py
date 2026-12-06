@@ -45,3 +45,27 @@ def test_usage_panel_routes_and_empty_range(tmp_path):
             assert response.json()['buckets']
         assert client.get('/api/v1/usage?from=bad').status_code == 400
         assert client.get('/api/v1/usage/tasks').json()['count'] == 0
+
+
+def test_usage_panel_first_concurrent_load(tmp_path, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    initialized = []
+    original_init = UsageLedger.__init__
+
+    def record_init(self, user_root):
+        initialized.append(user_root)
+        original_init(self, user_root)
+
+    monkeypatch.setattr(UsageLedger, '__init__', record_init)
+    start = Barrier(2)
+    with TestClient(create_app(tmp_path), headers={"Authorization": "Bearer runtime-test"}) as client:
+        def query(path):
+            start.wait(timeout=5)
+            return client.get(path).status_code
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            assert list(pool.map(query, ('/api/v1/usage', '/api/v1/usage/tasks'))) == [200, 200]
+
+    assert initialized == [tmp_path]

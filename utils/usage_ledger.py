@@ -45,6 +45,7 @@ class UsageLedger:
         self.path = self.root / 'runtime' / 'usage.sqlite'
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self._connection() as conn:
+            conn.execute('PRAGMA journal_mode=WAL')
             columns = ','.join(c + (' REAL' if c == 'reported_cost' else ' INTEGER') + ' NOT NULL DEFAULT 0' for c in METRIC_COLUMNS)
             conn.executescript('''CREATE TABLE IF NOT EXISTS tasks(task_key TEXT PRIMARY KEY,task_id TEXT,name TEXT,agent_system TEXT,agent_name TEXT,user_id TEXT);
                 CREATE TABLE IF NOT EXISTS seen(event_id TEXT PRIMARY KEY);
@@ -56,7 +57,6 @@ class UsageLedger:
     def _connect(self):
         conn = sqlite3.connect(self.path, timeout=30)
         conn.row_factory = sqlite3.Row
-        conn.execute('PRAGMA journal_mode=WAL')
         conn.execute('PRAGMA busy_timeout=30000')
         return conn
 

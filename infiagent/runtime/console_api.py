@@ -132,15 +132,24 @@ def install_console_api(app, runtime):
             rows = workspaces.list_workspaces()
         return {'items': [workspace_info(w['id']) for w in rows]}
 
+    usage_ledger = None
+
+    def get_usage_ledger():
+        from utils.usage_ledger import UsageLedger
+        nonlocal usage_ledger
+        with runtime.lock:
+            if usage_ledger is None:
+                usage_ledger = UsageLedger(runtime.root)
+            return usage_ledger
+
     def usage_query(request):
         from utils.usage_metrics import parse_range, load_pricing
-        from utils.usage_ledger import UsageLedger
         query = request.query_params
         first, last = parse_range(query.get('from', ''), query.get('to', ''))
         filters = {key: query[key] for key in ('agent_system', 'agent_name', 'model', 'purpose', 'model_alias') if query.get(key)}
+        ledger = get_usage_ledger()
         if query.get('task_id'):
-            filters['task_key'] = UsageLedger.task_key(runtime.task(sid_of(query['task_id'])))
-        ledger = UsageLedger(runtime.root)
+            filters['task_key'] = ledger.task_key(runtime.task(sid_of(query['task_id'])))
         ledger.refresh()
         return ledger, first, last, filters, load_pricing(runtime.root)
 
@@ -160,8 +169,7 @@ def install_console_api(app, runtime):
 
     @router.post('/usage/rebuild')
     def rebuild_usage():
-        from utils.usage_ledger import UsageLedger
-        ledger = UsageLedger(runtime.root)
+        ledger = get_usage_ledger()
         ledger.refresh(rebuild=True)
         return {'status': 'success', 'ledger': ledger.info()}
 
