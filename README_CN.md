@@ -4,7 +4,7 @@
   <h1>MLA V3 - 打造专属领域的 SOTA 级智能体</h1>
 
   <p>
-    <img src="https://img.shields.io/badge/version-3.13.0-blue.svg" alt="Version">
+    <img src="https://img.shields.io/badge/version-3.13.1-blue.svg" alt="Version">
     <img src="https://img.shields.io/badge/python-3.10+-green.svg" alt="Python">
     <img src="https://img.shields.io/badge/license-GPL-blue.svg" alt="License: GPL">
   </p>
@@ -31,7 +31,7 @@
 
 ### 更新 & 新闻🔥
 
-- **3.13.0 运行时更新**：并行子智能体、可靠的会话恢复、本地共享工作区、黄色开发运行界面、五类模型配置与用量统计。安装方式见下方快速开始，变更记录见 [CHANGELOG](CHANGELOG.md)。
+- **3.13.1 运行时更新**：并行子智能体、可靠的会话恢复、本地共享工作区、黄色开发运行界面、五类模型配置与用量统计。安装方式见下方快速开始，变更记录见 [CHANGELOG](CHANGELOG.md)。
 - **2026/07**：运行内核、Python SDK、模型多平台故障转移与经验存储更新。
 - **2026/03**：Thinking / ReAct 模式切换、历史任务检索，以及按智能体配置执行、思考、压缩和图像模型。
 - **2026/02**：加入 Agent Skills、多供应商模型支持与桌面应用集成。
@@ -90,13 +90,15 @@ MLA 处理整个研究工作流程——从文献搜索和实验设计到代码�
 
 ```bash
 mkdir -p user_root
+export INFIAGENT_API_TOKEN="$(python -c 'import getpass; print(getpass.getpass("Runtime access token: "))')"
 docker run -d --name infiagent \
+  -e INFIAGENT_API_TOKEN \
   -p 127.0.0.1:4260:4260 \
   -v "$PWD/user_root:/data/user_root" \
-  chenglinhku/mlav3:3.13.0
+  chenglinhku/mlav3:3.13.1
 ```
 
-打开 [http://localhost:4260](http://localhost:4260)，点击 **模型 API 配置**，填写模型名、API 地址与密钥；选择 **Agent System** 和 **Agent Name** 后创建任务，点击 **Stream Send** 开始运行。**Usage Panel** 查看用量。
+打开 [http://localhost:4260](http://localhost:4260)，在左栏「运行时访问令牌」输入启动时使用的高强度随机令牌并应用，再点击 **模型 API 配置**，填写模型名、API 地址与密钥；选择 **Agent System** 和 **Agent Name** 后创建任务，点击 **Stream Send** 开始运行。**Usage Panel** 查看用量。
 
 执行、思考、压缩、读图、文生图可分别配置，共用或独立设置连接。工作区和文件通过挂载目录持久保存。
 
@@ -104,10 +106,12 @@ docker run -d --name infiagent \
 
 ```powershell
 New-Item -ItemType Directory -Force user_root
+$env:INFIAGENT_API_TOKEN = [System.Net.NetworkCredential]::new('', (Read-Host 'Runtime access token' -AsSecureString)).Password
 docker run -d --name infiagent `
+  -e INFIAGENT_API_TOKEN `
   -p 127.0.0.1:4260:4260 `
   -v "${PWD}/user_root:/data/user_root" `
-  chenglinhku/mlav3:3.13.0
+  chenglinhku/mlav3:3.13.1
 ```
 
 **Docker CLI 模式：**
@@ -115,7 +119,7 @@ docker run -d --name infiagent `
 ```bash
 docker run -it --rm \
   -v "$PWD/user_root:/data/user_root" \
-  chenglinhku/mlav3:3.13.0 cli
+  chenglinhku/mlav3:3.13.1 cli
 ```
 
 完整操作、升级与挂载说明见 [Docker 指南](docs/DOCKER_GUIDE.md)。
@@ -125,11 +129,12 @@ docker run -it --rm \
 需要 Python 3.10 或更高版本。
 
 ```bash
-pip install infiagent==3.13.0
+pip install infiagent==3.13.1
+export INFIAGENT_API_TOKEN="$(python -c 'import getpass; print(getpass.getpass("Runtime access token: "))')"
 infiagent-runtime --user-root ./user_root
 ```
 
-在浏览器中配置模型后，使用 Python SDK 调用相同的 `user_root`。`infiagent` 打开交互式 CLI；源码开发可使用 `pip install -e .`。
+在浏览器中输入运行时访问令牌并配置模型后，使用 Python SDK 调用相同的 `user_root`。`infiagent` 打开交互式 CLI；源码开发可使用 `pip install -e .`。
 
 ---
 

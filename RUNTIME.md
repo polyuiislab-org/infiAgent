@@ -5,11 +5,12 @@ InfiAgent runs configuration-defined agents through a resumable execution loop. 
 ## Run
 
 ```bash
-pip install infiagent==3.13.0
+pip install infiagent==3.13.1
+export INFIAGENT_API_TOKEN="$(python -c 'import getpass; print(getpass.getpass("Runtime access token: "))')"
 infiagent-runtime --user-root ./user_root
 ```
 
-Open http://localhost:4260 and configure the five model roles through the sidebar. The default HTTP bind address is 127.0.0.1.
+Open http://localhost:4260 and enter the same private token in the sidebar before configuring the five model roles through the sidebar. The default HTTP bind address is 127.0.0.1.
 
 ## Local state
 

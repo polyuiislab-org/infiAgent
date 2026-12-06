@@ -4,7 +4,7 @@
   <h1>MLA V3 - Build Domain-Specific SOTA-Level AI Agents</h1>
 
   <p>
-    <img src="https://img.shields.io/badge/version-3.13.0-blue.svg" alt="Version">
+    <img src="https://img.shields.io/badge/version-3.13.1-blue.svg" alt="Version">
     <img src="https://img.shields.io/badge/python-3.10+-green.svg" alt="Python">
     <img src="https://img.shields.io/badge/license-GPL-blue.svg" alt="License: GPL">
   </p>
@@ -31,7 +31,7 @@
 
 ### Update & News🔥
 
-- **3.13.0 runtime update:** parallel sub-agents, reliable session recovery, local shared workspaces, the yellow developer console, five model configuration roles, and usage reporting. See Quick Start below and the [CHANGELOG](CHANGELOG.md).
+- **3.13.1 runtime update:** parallel sub-agents, reliable session recovery, local shared workspaces, the yellow developer console, five model configuration roles, and usage reporting. See Quick Start below and the [CHANGELOG](CHANGELOG.md).
 - **July 2026:** runtime and Python SDK updates, multi-provider model failover, and experience-store improvements.
 - **March 2026:** Thinking / ReAct modes, task-history retrieval, and per-agent execution, thinking, compression, and image model settings.
 - **February 2026:** Agent Skills, multi-provider model support, and desktop integrations.
@@ -90,13 +90,15 @@ The image includes the Python runtime, browser, and document tools. Mount `user_
 
 ```bash
 mkdir -p user_root
+export INFIAGENT_API_TOKEN="$(python -c 'import getpass; print(getpass.getpass("Runtime access token: "))')"
 docker run -d --name infiagent \
+  -e INFIAGENT_API_TOKEN \
   -p 127.0.0.1:4260:4260 \
   -v "$PWD/user_root:/data/user_root" \
-  chenglinhku/mlav3:3.13.0
+  chenglinhku/mlav3:3.13.1
 ```
 
-Open [http://localhost:4260](http://localhost:4260). Select **模型 API 配置** (Model API configuration) to enter model names, API URLs, and keys. Choose an **Agent System** and **Agent Name**, create a task, and click **Stream Send**. Open **Usage Panel** for token statistics.
+Open [http://localhost:4260](http://localhost:4260). Enter the same strong, private token in **运行时访问令牌** (Runtime access token) and apply it. Select **模型 API 配置** (Model API configuration) to enter model names, API URLs, and keys. Choose an **Agent System** and **Agent Name**, create a task, and click **Stream Send**. Open **Usage Panel** for token statistics.
 
 Execution, thinking, compression, vision, and image generation can share a connection or use separate ones. Workspaces and files persist in the mounted directory.
 
@@ -104,10 +106,12 @@ Execution, thinking, compression, vision, and image generation can share a conne
 
 ```powershell
 New-Item -ItemType Directory -Force user_root
+$env:INFIAGENT_API_TOKEN = [System.Net.NetworkCredential]::new('', (Read-Host 'Runtime access token' -AsSecureString)).Password
 docker run -d --name infiagent `
+  -e INFIAGENT_API_TOKEN `
   -p 127.0.0.1:4260:4260 `
   -v "${PWD}/user_root:/data/user_root" `
-  chenglinhku/mlav3:3.13.0
+  chenglinhku/mlav3:3.13.1
 ```
 
 **Docker CLI mode:**
@@ -115,7 +119,7 @@ docker run -d --name infiagent `
 ```bash
 docker run -it --rm \
   -v "$PWD/user_root:/data/user_root" \
-  chenglinhku/mlav3:3.13.0 cli
+  chenglinhku/mlav3:3.13.1 cli
 ```
 
 See the [Docker guide](docs/DOCKER_GUIDE.md) for configuration, upgrades, and mounts.
@@ -125,7 +129,8 @@ See the [Docker guide](docs/DOCKER_GUIDE.md) for configuration, upgrades, and mo
 Python 3.10 or later is required.
 
 ```bash
-pip install infiagent==3.13.0
+pip install infiagent==3.13.1
+export INFIAGENT_API_TOKEN="$(python -c 'import getpass; print(getpass.getpass("Runtime access token: "))')"
 infiagent-runtime --user-root ./user_root
 ```
 

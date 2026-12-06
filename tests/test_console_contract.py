@@ -5,7 +5,7 @@ from infiagent.runtime.server import create_app
 
 
 def test_yellow_console_ensure_workspace_upload_and_history(tmp_path):
-    with TestClient(create_app(tmp_path)) as client:
+    with TestClient(create_app(tmp_path), headers={"Authorization": "Bearer runtime-test"}) as client:
         page = client.get('/').text
         assert 'Usage Panel' in page and 'model_config.js' in page
         result = client.post('/api/v1/tasks/ensure', json={'task_id': 'console-demo', 'agent_system': 'OpenCowork',
@@ -22,7 +22,7 @@ def test_yellow_console_ensure_workspace_upload_and_history(tmp_path):
 
 
 def test_configuration_import_rejects_traversal_and_preserves_tasks(tmp_path):
-    with TestClient(create_app(tmp_path)) as client:
+    with TestClient(create_app(tmp_path), headers={"Authorization": "Bearer runtime-test"}) as client:
         client.post('/api/v1/tasks/ensure', json={'task_id': 'keep'})
         archive = io.BytesIO()
         with zipfile.ZipFile(archive, 'w') as package:
@@ -35,7 +35,7 @@ def test_configuration_import_rejects_traversal_and_preserves_tasks(tmp_path):
 
 def test_queue_without_resume_does_not_start_a_model_worker(tmp_path):
     app = create_app(tmp_path)
-    with TestClient(app) as client:
+    with TestClient(app, headers={"Authorization": "Bearer runtime-test"}) as client:
         client.post('/api/v1/tasks/ensure', json={'task_id': 'queued'})
         response = client.post('/api/v1/tasks/add-message', json={
             'task_id': 'queued', 'new_message': 'Do this later', 'resume_if_needed': False})

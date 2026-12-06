@@ -19,6 +19,7 @@ import pytest
 def isolated_default_user_root(tmp_path, monkeypatch):
     from services.llm_client import reset_shared_deployment_state
     reset_shared_deployment_state()
+    monkeypatch.setenv('INFIAGENT_API_TOKEN', 'runtime-test')
     monkeypatch.setenv('INFIAGENT_ALLOWED_HOSTS', 'testserver')
     monkeypatch.setenv("MLA_USER_DATA_ROOT", str(tmp_path / "default-user-root"))
     monkeypatch.setenv("MLA_SKILLS_LIBRARY_DIR", str(tmp_path / "default-skills"))

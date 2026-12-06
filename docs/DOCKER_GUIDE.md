@@ -4,13 +4,15 @@
 
 ```bash
 mkdir -p user_root
+export INFIAGENT_API_TOKEN="$(python -c 'import getpass; print(getpass.getpass("Runtime access token: "))')"
 docker run -d --name infiagent \
+  -e INFIAGENT_API_TOKEN \
   -p 127.0.0.1:4260:4260 \
   -v "$PWD/user_root:/data/user_root" \
-  chenglinhku/mlav3:3.13.0
+  chenglinhku/mlav3:3.13.1
 ```
 
-打开 http://localhost:4260。镜像支持 amd64 和 arm64，Docker 会选择与宿主匹配的架构。
+打开 http://localhost:4260，在左栏填写相同的高强度运行时访问令牌并应用。镜像支持 amd64 和 arm64，Docker 会选择与宿主匹配的架构。
 
 也可运行 `docker compose up -d`。程序、浏览器运行依赖、文档工具和开发界面随镜像提供；持久数据写入挂载目录。
 
@@ -30,7 +32,7 @@ docker run -d --name infiagent \
 
 模型名可以带供应商前缀，例如 `openai/your-model`；普通名称按 OpenAI 兼容接口处理。文生图接口可选择自动识别、图片生成接口或聊天多模态接口。请使用支持相应用途的模型，文字模型不一定能读图或生成图片。
 
-“主模型直接接收图片”控制 `image_read` 是否把图片交给主执行模型；关闭时，由读图模型先返回文字分析。高级区域可以编辑完整的 `llm_config.yaml`。保存前结束或停止正在运行的任务，保存后下一轮运行生效；智能体 YAML 中明确指定的模型优先于角色默认值。
+“主模型直接接收图片”控制 `image_read` 是否把图片交给主执行模型；关闭时，由读图模型先返回文字分析。高级区域接受完整的 `llm_config.yaml` 作为替换配置。已保存的原始 YAML 可在宿主机的 `user_root/config` 中管理。保存前结束或停止正在运行的任务，保存后下一轮运行生效；智能体 YAML 中明确指定的模型优先于角色默认值。
 
 ## 运行会话
 
@@ -77,7 +79,7 @@ curl http://localhost:4260/api/v1/tasks
 curl 'http://localhost:4260/api/v1/usage?granularity=day&group_by=model'
 ```
 
-需要远程访问时可配置 `INFIAGENT_API_TOKEN`；调用 API 时使用 `Authorization: Bearer <token>`。页面左侧也有运行时访问令牌入口，仅保存在当前标签页。Docker 示例默认只向本机开放端口。通过自定义域名访问时，在 `INFIAGENT_ALLOWED_HOSTS` 中列出域名（逗号分隔）。
+启动 HTTP 运行时必须配置 `INFIAGENT_API_TOKEN`；调用 API 时使用 `Authorization: Bearer <token>`。页面左侧也有运行时访问令牌入口，仅保存在当前标签页。Docker 示例默认只向本机开放端口。通过自定义域名访问时，在 `INFIAGENT_ALLOWED_HOSTS` 中列出域名（逗号分隔）。
 
 ## 资源与数据
 
@@ -95,10 +97,10 @@ curl 'http://localhost:4260/api/v1/usage?granularity=day&group_by=model'
 
 ## 更新与 CLI
 
-更新镜像前停止任务并备份 `user_root`。拉取指定版本，停止旧容器，再以同一宿主目录创建新容器。3.13.0 的默认入口为开发运行界面，容器端口为 4260。
+更新镜像前停止任务并备份 `user_root`。拉取指定版本，停止旧容器，再以同一宿主目录创建新容器。3.13.1 的默认入口为开发运行界面，容器端口为 4260。
 
 ```bash
-docker pull chenglinhku/mlav3:3.13.0
+docker pull chenglinhku/mlav3:3.13.1
 ```
 
 交互式命令行：
@@ -106,5 +108,5 @@ docker pull chenglinhku/mlav3:3.13.0
 ```bash
 docker run -it --rm \
   -v "$PWD/user_root:/data/user_root" \
-  chenglinhku/mlav3:3.13.0 cli
+  chenglinhku/mlav3:3.13.1 cli
 ```

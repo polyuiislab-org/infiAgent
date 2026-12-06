@@ -286,6 +286,9 @@ class LocalRuntime:
 
 def create_app(user_root=None):
     root = user_root or os.environ.get('INFIAGENT_USER_ROOT') or os.environ.get('MLA_USER_DATA_ROOT') or str(Path.home() / 'mla_v3')
+    token = os.environ.get('INFIAGENT_API_TOKEN', '').strip()
+    if not token:
+        raise RuntimeError('Set INFIAGENT_API_TOKEN before starting the HTTP runtime')
     runtime = LocalRuntime(root)
 
     @contextlib.asynccontextmanager
@@ -293,7 +296,7 @@ def create_app(user_root=None):
         yield
         runtime.close()
 
-    app = FastAPI(title='InfiAgent Runtime', version='3.13.0', lifespan=lifespan)
+    app = FastAPI(title='InfiAgent Runtime', version='3.13.1', lifespan=lifespan)
     app.state.runtime = runtime
 
     @app.middleware('http')
@@ -313,8 +316,7 @@ def create_app(user_root=None):
             if origin and request.method in {'POST', 'PUT', 'PATCH', 'DELETE'}:
                 if urlsplit(origin).netloc.lower() != request.headers.get('host', '').lower():
                     return JSONResponse({'detail': 'Cross-origin writes are not allowed'}, status_code=403)
-        token = os.environ.get('INFIAGENT_API_TOKEN', '')
-        if token and request.url.path.startswith('/api/'):
+        if request.url.path.startswith('/api/'):
             presented = request.headers.get('authorization', '')
             if not hmac.compare_digest(presented.encode(), ('Bearer ' + token).encode()):
                 return JSONResponse({'detail': 'API token required'}, status_code=401)
@@ -335,11 +337,11 @@ def create_app(user_root=None):
 
     @app.get('/health')
     def health():
-        return {'status': 'ok', 'version': '3.13.0'}
+        return {'status': 'ok', 'version': '3.13.1'}
 
     @app.get('/api/runtime')
     def info():
-        return {'version': '3.13.0', 'user_root': str(runtime.root), 'max_runs': runtime.maximum}
+        return {'version': '3.13.1', 'user_root': str(runtime.root), 'max_runs': runtime.maximum}
 
     @app.get('/api/agents')
     def agents():
@@ -457,11 +459,6 @@ def create_app(user_root=None):
     @app.post('/api/sessions/{sid}/interactions/{occurrence}/answer')
     def answer(sid: str, occurrence: str, body: Answer):
         return interactions.answer(occurrence, body.response, runtime.task(sid))
-
-    @app.get('/api/config/model')
-    def config():
-        path = runtime.root / 'config' / 'llm_config.yaml'
-        return {'content': path.read_text(encoding='utf-8') if path.exists() else ''}
 
     def configuration_writer(fn):
         @functools.wraps(fn)

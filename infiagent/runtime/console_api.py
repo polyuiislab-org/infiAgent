@@ -91,7 +91,7 @@ def install_console_api(app, runtime):
     def info():
         systems = [{'name': p.name} for p in sorted((runtime.root / 'agent_library').iterdir())
                    if p.is_dir() and not p.is_symlink()]
-        return {'infiagent_version': '3.13.0', 'active_user_root': str(runtime.root),
+        return {'infiagent_version': '3.13.1', 'active_user_root': str(runtime.root),
                 'tasks_root': str(runtime.root / 'tasks'), 'agent_systems': systems, 'system_add_sources': {}}
 
     @router.get('/agents')

@@ -7,14 +7,15 @@ from utils.atomic_state import write_json
 
 
 def test_runtime_health_console_and_config(tmp_path):
-    with TestClient(create_app(tmp_path)) as client:
-        assert client.get('/health').json()['version'] == '3.13.0'
+    with TestClient(create_app(tmp_path), headers={"Authorization": "Bearer runtime-test"}) as client:
+        assert client.get('/health').json()['version'] == '3.13.1'
         assert 'InfiAgent' in client.get('/').text
         assert client.get('/static/app.js').status_code == 200
         assert client.get('/api/agents').json()['items']
         assert client.put('/api/config/model', json={'content': 'broken: ['}).status_code == 400
         assert client.put('/api/config/model', json={'content': 'models: [openai/mock]\napi_key: local-only\n'}).status_code == 200
-        assert 'local-only' in client.get('/api/config/model').json()['content']
+        assert client.get('/api/config/model').status_code == 405
+        assert 'local-only' not in client.get('/api/model-settings').text
 
 
 def test_workspace_file_api_confines_paths_and_uploads(tmp_path):
@@ -23,7 +24,7 @@ def test_workspace_file_api_confines_paths_and_uploads(tmp_path):
     task = tmp_path / 'tasks' / 'demo'
     (task / '.sdk_runtime').mkdir(parents=True)
     write_json(runtime.sessions / 'demo.json', {'id': 'demo', 'status': 'success'})
-    with TestClient(app) as client:
+    with TestClient(app, headers={"Authorization": "Bearer runtime-test"}) as client:
         assert client.post('/api/workspaces', json={'id': 'shared'}).status_code == 200
         assert client.post('/api/workspaces', json={'id': '../escape'}).status_code == 400
         assert client.put('/api/sessions/demo/file?path=note.txt', content=b'hello').status_code == 200
@@ -41,12 +42,12 @@ def test_event_replay_preserves_sequence_and_cursor(tmp_path):
     write_json(runtime.sessions / 'demo.json', {'id': 'demo', 'status': 'success'})
     runtime.append('demo', {'type': 'message', 'content': 'one'})
     runtime.append('demo', {'type': 'result', 'result': {'status': 'success', 'output': 'two'}})
-    with TestClient(app) as client:
+    with TestClient(app, headers={"Authorization": "Bearer runtime-test"}) as client:
         text = client.get('/api/sessions/demo/events?after=1').text
         assert 'one' not in text and 'two' in text and 'id: 2' in text
 
 
-def test_optional_api_token_is_enforced(tmp_path, monkeypatch):
+def test_api_token_is_enforced(tmp_path, monkeypatch):
     monkeypatch.setenv('INFIAGENT_API_TOKEN', 'test-only-token')
     with TestClient(create_app(tmp_path)) as client:
         assert client.get('/api/sessions').status_code == 401
@@ -54,7 +55,25 @@ def test_optional_api_token_is_enforced(tmp_path, monkeypatch):
 
 
 def test_console_rejects_foreign_origin_writes_and_rebound_hosts(tmp_path):
-    with TestClient(create_app(tmp_path)) as client:
+    with TestClient(create_app(tmp_path), headers={"Authorization": "Bearer runtime-test"}) as client:
         assert client.post('/api/workspaces', json={'id': 'bad'}, headers={'Origin': 'https://foreign.example'}).status_code == 403
         assert client.get('/api/config/model', headers={'Host': 'foreign.example'}).status_code == 400
         assert client.post('/api/workspaces', json={'id': 'ok'}, headers={'Origin': 'http://testserver'}).status_code == 200
+
+def test_http_runtime_requires_operator_token(tmp_path, monkeypatch):
+    import pytest
+    for value in (None, '', '  '):
+        if value is None:
+            monkeypatch.delenv('INFIAGENT_API_TOKEN', raising=False)
+        else:
+            monkeypatch.setenv('INFIAGENT_API_TOKEN', value)
+        with pytest.raises(RuntimeError, match='INFIAGENT_API_TOKEN'):
+            create_app(tmp_path)
+
+
+def test_all_runtime_api_namespaces_require_a_token(tmp_path):
+    with TestClient(create_app(tmp_path), base_url='http://127.0.0.1') as client:
+        for path in ('/api/sessions', '/api/model-settings', '/api/config/model', '/api/v1/runtime/info'):
+            assert client.get(path).status_code == 401
+            assert client.put(path, headers={'Authorization': 'Bearer incorrect'}).status_code == 401
+        assert client.get('/health').status_code == 200

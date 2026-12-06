@@ -50,7 +50,7 @@ def test_runtime_runs_real_worker_against_local_model(tmp_path):
         (system / 'level_3_agents.yaml').write_text(yaml.safe_dump({'tools': {'alpha_agent': {
             'type': 'llm_call_agent', 'level': 3, 'available_tools': ['final_output'],
             'reasoning_mode': 'react_lite', 'max_turns': 2}}}))
-        with TestClient(app) as client:
+        with TestClient(app, headers={"Authorization": "Bearer runtime-test"}) as client:
             response = client.post('/api/messages', json={'message': 'Say hello', 'agent_system': 'worker_demo'})
             assert response.status_code == 202, response.text
             sid = response.json()['id']

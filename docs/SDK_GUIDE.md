@@ -3,7 +3,7 @@
 ## Configure and run
 
 ```bash
-pip install infiagent==3.13.0
+pip install infiagent==3.13.1
 infiagent-runtime --user-root ./user_root
 ```
 

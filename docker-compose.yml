@@ -1,6 +1,6 @@
 services:
   infiagent:
-    image: chenglinhku/mlav3:3.13.0
+    image: chenglinhku/mlav3:3.13.1
     ports:
       - "127.0.0.1:4260:4260"
     volumes:
@@ -9,6 +9,6 @@ services:
       INFIAGENT_MAX_RUNS: "2"
       MLA_PARALLEL_AGENTS_MAX: "4"
       MLA_LLM_MAX_CONCURRENCY: "6"
-      INFIAGENT_API_TOKEN: ${INFIAGENT_API_TOKEN:-}
+      INFIAGENT_API_TOKEN: ${INFIAGENT_API_TOKEN:?Set a runtime access token before starting Compose}
     stop_grace_period: 45s
     restart: unless-stopped

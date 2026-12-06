@@ -13,17 +13,17 @@ RUN --mount=type=cache,target=/root/.cache/pip python -m pip install -c /tmp/con
 RUN python -m playwright install --with-deps chromium
 
 FROM dependencies AS runtime
-ARG VERSION=3.13.0
+ARG VERSION=3.13.1
 ARG REVISION=unknown
 LABEL org.opencontainers.image.title="InfiAgent Runtime" \
-      org.opencontainers.image.source="https://github.com/polyuiislab/infiAgent" \
+      org.opencontainers.image.source="https://github.com/polyuiislab-admin/infiAgent" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${REVISION}"
-COPY dist/infiagent-3.13.0-py3-none-any.whl /tmp/infiagent.whl
-RUN mv /tmp/infiagent.whl /tmp/infiagent-3.13.0-py3-none-any.whl \
-    && python -m pip install --no-deps /tmp/infiagent-3.13.0-py3-none-any.whl \
+COPY dist/infiagent-3.13.1-py3-none-any.whl /tmp/infiagent.whl
+RUN mv /tmp/infiagent.whl /tmp/infiagent-3.13.1-py3-none-any.whl \
+    && python -m pip install --no-deps /tmp/infiagent-3.13.1-py3-none-any.whl \
     && python -m pip check \
-    && rm -f /tmp/infiagent-3.13.0-py3-none-any.whl
+    && rm -f /tmp/infiagent-3.13.1-py3-none-any.whl
 COPY docker/entrypoint.sh /usr/local/bin/infiagent-entrypoint
 RUN chmod +x /usr/local/bin/infiagent-entrypoint && mkdir -p /data/user_root
 WORKDIR /data/user_root

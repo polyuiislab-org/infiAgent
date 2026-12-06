@@ -36,7 +36,7 @@ def test_usage_deduplication_cache_price_and_rebuild(tmp_path):
 
 
 def test_usage_panel_routes_and_empty_range(tmp_path):
-    with TestClient(create_app(tmp_path)) as client:
+    with TestClient(create_app(tmp_path), headers={"Authorization": "Bearer runtime-test"}) as client:
         assert client.get('/usage.html').status_code == 200
         for granularity in ['hour', 'day', 'week', 'month']:
             response = client.get('/api/v1/usage', params={'granularity': granularity, 'from': '2026-11-12', 'to': '2026-11-12'})

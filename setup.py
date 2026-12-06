@@ -13,10 +13,10 @@ import re
 readme_file = Path(__file__).parent / "README.md"
 long_description = readme_file.read_text(encoding='utf-8') if readme_file.exists() else ""
 long_description = re.sub(r'!\[([^\]]*)\]\((assets/[^)]+)\)', r'![\1](https://raw.githubusercontent.com/polyuiislab/infiAgent/main/\2)', long_description)
-long_description = re.sub(r'\]\(((?:docs/|README|LICENSE)[^)]+|LICENSE)\)', r'](https://github.com/polyuiislab/infiAgent/blob/main/\1)', long_description)
+long_description = re.sub(r'\]\(((?:docs/|README|LICENSE)[^)]+|LICENSE)\)', r'](https://github.com/polyuiislab-admin/infiAgent/blob/main/\1)', long_description)
 long_description = re.sub(r'src="(assets/[^"]+)"', r'src="https://raw.githubusercontent.com/polyuiislab/infiAgent/main/\1"', long_description)
-long_description = re.sub(r'href="(README[^"]+)"', r'href="https://github.com/polyuiislab/infiAgent/blob/main/\1"', long_description)
-long_description = re.sub(r'\]\(((?:config/|CHANGELOG)[^)]+)\)', r'](https://github.com/polyuiislab/infiAgent/blob/main/\1)', long_description)
+long_description = re.sub(r'href="(README[^"]+)"', r'href="https://github.com/polyuiislab-admin/infiAgent/blob/main/\1"', long_description)
+long_description = re.sub(r'\]\(((?:config/|CHANGELOG)[^)]+)\)', r'](https://github.com/polyuiislab-admin/infiAgent/blob/main/\1)', long_description)
 
 
 # 读取依赖
@@ -62,14 +62,14 @@ data_files.extend(_collect_data_files(project_root / "skills", "skills"))
 
 setup(
     name="infiagent",
-    version="3.13.0",
+    version="3.13.1",
     author="Chenglin Yu",
     author_email="yuchenglin96@qq.com",
     license="GPL-3.0-only",
     description="InfiAgent multi-agent framework for long-running task automation",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://github.com/polyuiislab/infiAgent",
+    url="https://github.com/polyuiislab-admin/infiAgent",
     packages=find_packages(
         include=[
             'core',

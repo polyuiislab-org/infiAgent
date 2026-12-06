@@ -3,7 +3,7 @@
 安装并配置模型后运行：
 
 ```bash
-pip install infiagent==3.13.0
+pip install infiagent==3.13.1
 infiagent
 ```
 
@@ -18,7 +18,7 @@ MLA_USER_DATA_ROOT="$PWD/user_root" infiagent
 Docker CLI：
 
 ```bash
-docker run -it --rm -v "$PWD/user_root:/data/user_root" chenglinhku/mlav3:3.13.0 cli
+docker run -it --rm -v "$PWD/user_root:/data/user_root" chenglinhku/mlav3:3.13.1 cli
 ```
 
 SDK 的程序化调用见 [SDK 指南](SDK_GUIDE.md)。

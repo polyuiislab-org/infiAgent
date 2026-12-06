@@ -12,7 +12,7 @@ def test_all_model_roles_save_separate_connections_and_keep_keys_private(tmp_pat
         'read_figure': {'model': 'openai/vision', 'inherit': False, 'base_url': 'https://vision.example/v1', 'api_key': 'vision-test-key'},
         'figure': {'model': 'openai/image', 'inherit': False, 'base_url': 'https://images.example/v1', 'api_key': 'image-test-key'},
     }}
-    with TestClient(app) as client:
+    with TestClient(app, headers={"Authorization": "Bearer runtime-test"}) as client:
         response = client.put('/api/model-settings', json=body)
         assert response.status_code == 200, response.text
         public = client.get('/api/model-settings').json()

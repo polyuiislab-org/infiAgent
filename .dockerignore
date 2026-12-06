@@ -1,7 +1,7 @@
 *
 !Dockerfile
 !dist/
-!dist/infiagent-3.13.0-py3-none-any.whl
+!dist/infiagent-3.13.1-py3-none-any.whl
 !docker/
 !docker/entrypoint.sh
 !docker/constraints-linux-py312.txt
